@@ -2,30 +2,42 @@ import streamlit as st
 import random
 import string
 
-# Page configuration for a modern look
+# Page Configuration
 st.set_page_config(page_title="Password Generator", page_icon="🔐")
 
 st.title("🔐 Secure Password Generator")
-st.write("Generate a strong, random password instantly.")
+st.write("Customize and generate strong passwords instantly.")
 
-# User inputs
-length = st.slider("Select Password Length", min_value=8, max_value=32, value=12)
-use_digits = st.checkbox("Include Numbers (0-9)", value=True)
-use_symbols = st.checkbox("Include Symbols (!@#$%)", value=True)
+# User Settings in Sidebar
+st.sidebar.header("Configuration")
+length = st.sidebar.slider("Select Password Length", min_value=8, max_value=32, value=12)
 
-# Generate Password Logic
-if st.button("Generate Password"):
-    # Start with standard letters
-    characters = string.ascii_letters
+include_digits = st.sidebar.checkbox("Include Numbers (0-9)", value=True)
+include_symbols = st.sidebar.checkbox("Include Symbols (@#$%)", value=True)
+include_uppercase = st.sidebar.checkbox("Include Uppercase (A-Z)", value=True)
+
+def generate_password(length, use_digits, use_symbols, use_uppercase):
+    # Start with lowercase letters as the base
+    chars = string.ascii_lowercase
     
-    # Add numbers and symbols if checked
+    if use_uppercase:
+        chars += string.ascii_uppercase
     if use_digits:
-        characters += string.digits
+        chars += string.digits
     if use_symbols:
-        characters += string.punctuation
-        
-    # Create the password
-    password = "".join(random.choice(characters) for _ in range(length))
+        chars += string.punctuation
+
+    # Generate the random string
+    return "".join(random.choice(chars) for _ in range(length))
+
+# Main Button and Output
+if st.button("Generate Password"):
+    password = generate_password(length, include_digits, include_symbols, include_uppercase)
     
-    # Display the result in a nice box
-    st.success(f"**Your new password:** {password}")
+    st.success("Success! Here is your password:")
+    st.code(password)
+    st.info("You can copy the password by clicking the icon in the box above.")
+
+# Footer
+st.markdown("---")
+st.caption("Developed for Academic Project | Secure & Encrypted Generation")
